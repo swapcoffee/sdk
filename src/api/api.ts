@@ -30,8 +30,10 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
  */
 
 export const ApiAmmType = {
-    Volatile: 'volatile',
-    Stable: 'stable'
+    ConstantProduct: 'constant_product',
+    CubicStable: 'cubic_stable',
+    CurveFiStable: 'curve_fi_stable',
+    ConcentratedV3: 'concentrated_v3'
 } as const;
 
 export type ApiAmmType = typeof ApiAmmType[keyof typeof ApiAmmType];
@@ -616,7 +618,8 @@ export const ApiClaimingType = {
     Cashback: 'cashback',
     Staking: 'staking',
     RewardsStonfi: 'rewards_stonfi',
-    RewardsDedust: 'rewards_dedust'
+    RewardsDedust: 'rewards_dedust',
+    CoffeeDex: 'coffee_dex'
 } as const;
 
 export type ApiClaimingType = typeof ApiClaimingType[keyof typeof ApiClaimingType];
@@ -782,6 +785,118 @@ export interface ApiContestReward {
 /**
  * 
  * @export
+ * @interface ApiContestTokenPayoutAccrual
+ */
+export interface ApiContestTokenPayoutAccrual {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiContestTokenPayoutAccrual
+     */
+    'address': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutAccrual
+     */
+    'amount': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutAccrual
+     */
+    'volume_usd': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiContestTokenPayoutAccrual
+     */
+    'reason': string;
+}
+/**
+ * 
+ * @export
+ * @interface ApiContestTokenPayoutEntry
+ */
+export interface ApiContestTokenPayoutEntry {
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutEntry
+     */
+    'place_from': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutEntry
+     */
+    'place_to': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutEntry
+     */
+    'token_amount': number;
+}
+/**
+ * 
+ * @export
+ * @interface ApiContestTokenPayoutInfo
+ */
+export interface ApiContestTokenPayoutInfo {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiContestTokenPayoutInfo
+     */
+    'distributor': string;
+    /**
+     * 
+     * @type {ApiTokenAddress}
+     * @memberof ApiContestTokenPayoutInfo
+     */
+    'token': ApiTokenAddress;
+    /**
+     * 
+     * @type {Array<ApiContestTokenPayoutEntry>}
+     * @memberof ApiContestTokenPayoutInfo
+     */
+    'entries'?: Array<ApiContestTokenPayoutEntry>;
+    /**
+     * 
+     * @type {ApiContestTokenPayoutRandoms}
+     * @memberof ApiContestTokenPayoutInfo
+     */
+    'random'?: ApiContestTokenPayoutRandoms;
+}
+/**
+ * 
+ * @export
+ * @interface ApiContestTokenPayoutRandoms
+ */
+export interface ApiContestTokenPayoutRandoms {
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutRandoms
+     */
+    'count': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutRandoms
+     */
+    'token_amount': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiContestTokenPayoutRandoms
+     */
+    'min_volume_usd': number;
+}
+/**
+ * 
+ * @export
  * @interface ApiContestUserStats
  */
 export interface ApiContestUserStats {
@@ -872,6 +987,137 @@ export interface ApiDex {
      * @memberof ApiDex
      */
     'name': string;
+}
+/**
+ * 
+ * @export
+ * @interface ApiDexPoolCreationRequest
+ */
+export interface ApiDexPoolCreationRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiDexPoolCreationRequest
+     */
+    'user_wallet': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiDexPoolCreationRequest
+     */
+    'asset_1': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiDexPoolCreationRequest
+     */
+    'asset_2': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolCreationRequest
+     */
+    'asset_1_amount': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolCreationRequest
+     */
+    'asset_2_amount': string;
+}
+/**
+ * 
+ * @export
+ * @interface ApiDexPoolCreationResponse
+ */
+export interface ApiDexPoolCreationResponse {
+    /**
+     * 
+     * @type {Array<ApiTransactionBoc>}
+     * @memberof ApiDexPoolCreationResponse
+     */
+    'transactions': Array<ApiTransactionBoc>;
+}
+/**
+ * 
+ * @export
+ * @interface ApiDexPoolLiquidityProvisioningRequest
+ */
+export interface ApiDexPoolLiquidityProvisioningRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityProvisioningRequest
+     */
+    'user_wallet': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityProvisioningRequest
+     */
+    'asset_1_amount': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityProvisioningRequest
+     */
+    'asset_2_amount': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityProvisioningRequest
+     */
+    'min_lp_amount'?: string;
+    /**
+     * 
+     * @type {ApiDexPoolLiquidityProvisioningReservesRatioCondition}
+     * @memberof ApiDexPoolLiquidityProvisioningRequest
+     */
+    'reserves_ratio_condition'?: ApiDexPoolLiquidityProvisioningReservesRatioCondition;
+}
+/**
+ * 
+ * @export
+ * @interface ApiDexPoolLiquidityProvisioningReservesRatioCondition
+ */
+export interface ApiDexPoolLiquidityProvisioningReservesRatioCondition {
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiDexPoolLiquidityProvisioningReservesRatioCondition
+     */
+    'denominator': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiDexPoolLiquidityProvisioningReservesRatioCondition
+     */
+    'min_nominator': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiDexPoolLiquidityProvisioningReservesRatioCondition
+     */
+    'max_nominator': number;
+}
+/**
+ * 
+ * @export
+ * @interface ApiDexPoolLiquidityWithdrawalRequest
+ */
+export interface ApiDexPoolLiquidityWithdrawalRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityWithdrawalRequest
+     */
+    'user_wallet': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiDexPoolLiquidityWithdrawalRequest
+     */
+    'lp_amount': string;
 }
 /**
  * 
@@ -1048,6 +1294,12 @@ export interface ApiPool {
     'amm_type': ApiAmmType;
     /**
      * 
+     * @type {{ [key: string]: any; }}
+     * @memberof ApiPool
+     */
+    'amm_settings'?: { [key: string]: any; };
+    /**
+     * 
      * @type {Array<ApiToken>}
      * @memberof ApiPool
      */
@@ -1060,12 +1312,6 @@ export interface ApiPool {
     'reserves': Array<number>;
     /**
      * 
-     * @type {Array<number>}
-     * @memberof ApiPool
-     */
-    'extra_decimals'?: Array<number>;
-    /**
-     * 
      * @type {Array<ApiTokenRestrictions>}
      * @memberof ApiPool
      */
@@ -1076,6 +1322,12 @@ export interface ApiPool {
      * @memberof ApiPool
      */
     'fees': ApiPoolFees;
+    /**
+     * UTC unix timestamp in seconds
+     * @type {number}
+     * @memberof ApiPool
+     */
+    'unavailable_until'?: number;
 }
 
 
@@ -1453,6 +1705,19 @@ export interface ApiReferralInfo {
      * @memberof ApiReferralInfo
      */
     'rewards': ApiReferralAccountReward;
+}
+/**
+ * 
+ * @export
+ * @interface ApiReferralSetAliasRequest
+ */
+export interface ApiReferralSetAliasRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiReferralSetAliasRequest
+     */
+    'address': string;
 }
 /**
  * 
@@ -2704,6 +2969,37 @@ export type ApiTransactionStepStatus = typeof ApiTransactionStepStatus[keyof typ
 
 
 /**
+ * If present, additional transaction for fees collection will be generated. Because of that, be careful with max_splits to not exceed wallet contract limits
+ * @export
+ * @interface ApiTransactionsCustomFee
+ */
+export interface ApiTransactionsCustomFee {
+    /**
+     * Value in nanotons
+     * @type {string}
+     * @memberof ApiTransactionsCustomFee
+     */
+    'fixed_fee'?: string;
+    /**
+     * Value in 1/100000: 1 is 0.001%, 100000 is 100%
+     * @type {number}
+     * @memberof ApiTransactionsCustomFee
+     */
+    'percentage_fee'?: number;
+    /**
+     * Value in nanotons. No less than this value may be withdrawn as a percentage_fee. Must be set if percentage_fee is present
+     * @type {string}
+     * @memberof ApiTransactionsCustomFee
+     */
+    'min_percentage_fee_fixed'?: string;
+    /**
+     * Value in nanotons. If set, no more than this value may be withdrawn as a percentage_fee. Taken into account only if percentage_fee is present
+     * @type {string}
+     * @memberof ApiTransactionsCustomFee
+     */
+    'max_percentage_fee_fixed'?: string;
+}
+/**
  * 
  * @export
  * @interface ApiTransactionsRequest
@@ -2722,13 +3018,19 @@ export interface ApiTransactionsRequest {
      */
     'slippage': number;
     /**
-     * 
+     * May be set whilst building transactions from B2B partnership products
      * @type {string}
      * @memberof ApiTransactionsRequest
      */
     'referral_name'?: string;
     /**
      * 
+     * @type {ApiTransactionsCustomFee}
+     * @memberof ApiTransactionsRequest
+     */
+    'custom_fee'?: ApiTransactionsCustomFee;
+    /**
+     * Value of this field is a response from route building endpoint
      * @type {Array<ApiRoutingStep>}
      * @memberof ApiTransactionsRequest
      */
@@ -3445,12 +3747,11 @@ export const CashbackApiAxiosParamCreator = function (configuration?: Configurat
                 localVarQueryParameter['page'] = page;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3489,12 +3790,11 @@ export const CashbackApiAxiosParamCreator = function (configuration?: Configurat
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3862,14 +4162,13 @@ export const ClaimApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['type'] = type;
             }
 
-            if (xVerify != null) {
-                localVarHeaderParameter['x-verify'] = String(xVerify);
-            }
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xVerify != null) {
+                localVarHeaderParameter['x-verify'] = String(xVerify);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3926,12 +4225,11 @@ export const ClaimApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['page'] = page;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -3987,12 +4285,11 @@ export const ClaimApiAxiosParamCreator = function (configuration?: Configuration
                 localVarQueryParameter['page'] = page;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4255,7 +4552,8 @@ export class ClaimApi extends BaseAPI {
 export const ContestsApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * Create new contest. For internal usage only
+         * 
+         * @summary Create new contest. For internal usage only
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4293,7 +4591,8 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Get contest
+         * 
+         * @summary Get contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4329,7 +4628,8 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Get top users\' stats for contest
+         * 
+         * @summary Get top users\' stats for contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4365,7 +4665,8 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Get user stats for contest
+         * 
+         * @summary Get user stats for contest
          * @param {number} id 
          * @param {string} address 
          * @param {string} xVerify 
@@ -4396,12 +4697,11 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -4412,7 +4712,8 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Get contests
+         * 
+         * @summary Get contests
          * @param {boolean} [active] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4449,7 +4750,51 @@ export const ContestsApiAxiosParamCreator = function (configuration?: Configurat
             };
         },
         /**
-         * Update existing contest. For internal usage only
+         * 
+         * @summary Payout rewards for this contest in token. For internal usage only
+         * @param {number} id 
+         * @param {ApiContestTokenPayoutInfo} apiContestTokenPayoutInfo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        payoutContestRewardsInToken: async (id: number, apiContestTokenPayoutInfo: ApiContestTokenPayoutInfo, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('payoutContestRewardsInToken', 'id', id)
+            // verify required parameter 'apiContestTokenPayoutInfo' is not null or undefined
+            assertParamExists('payoutContestRewardsInToken', 'apiContestTokenPayoutInfo', apiContestTokenPayoutInfo)
+            const localVarPath = `/v1/contests/{id}/payout/token`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiContestTokenPayoutInfo, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Update existing contest. For internal usage only
          * @param {number} id 
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
@@ -4501,7 +4846,8 @@ export const ContestsApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ContestsApiAxiosParamCreator(configuration)
     return {
         /**
-         * Create new contest. For internal usage only
+         * 
+         * @summary Create new contest. For internal usage only
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4513,7 +4859,8 @@ export const ContestsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get contest
+         * 
+         * @summary Get contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4525,7 +4872,8 @@ export const ContestsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get top users\' stats for contest
+         * 
+         * @summary Get top users\' stats for contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4537,7 +4885,8 @@ export const ContestsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get user stats for contest
+         * 
+         * @summary Get user stats for contest
          * @param {number} id 
          * @param {string} address 
          * @param {string} xVerify 
@@ -4551,7 +4900,8 @@ export const ContestsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Get contests
+         * 
+         * @summary Get contests
          * @param {boolean} [active] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4563,7 +4913,22 @@ export const ContestsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Update existing contest. For internal usage only
+         * 
+         * @summary Payout rewards for this contest in token. For internal usage only
+         * @param {number} id 
+         * @param {ApiContestTokenPayoutInfo} apiContestTokenPayoutInfo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async payoutContestRewardsInToken(id: number, apiContestTokenPayoutInfo: ApiContestTokenPayoutInfo, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiContestTokenPayoutAccrual>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.payoutContestRewardsInToken(id, apiContestTokenPayoutInfo, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ContestsApi.payoutContestRewardsInToken']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Update existing contest. For internal usage only
          * @param {number} id 
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
@@ -4586,7 +4951,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
     const localVarFp = ContestsApiFp(configuration)
     return {
         /**
-         * Create new contest. For internal usage only
+         * 
+         * @summary Create new contest. For internal usage only
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4595,7 +4961,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.createContest(apiContestInfo, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get contest
+         * 
+         * @summary Get contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4604,7 +4971,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.getContest(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get top users\' stats for contest
+         * 
+         * @summary Get top users\' stats for contest
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4613,7 +4981,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.getContestTopUsersStats(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get user stats for contest
+         * 
+         * @summary Get user stats for contest
          * @param {number} id 
          * @param {string} address 
          * @param {string} xVerify 
@@ -4624,7 +4993,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.getContestUserStats(id, address, xVerify, options).then((request) => request(axios, basePath));
         },
         /**
-         * Get contests
+         * 
+         * @summary Get contests
          * @param {boolean} [active] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -4633,7 +5003,19 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
             return localVarFp.getContests(active, options).then((request) => request(axios, basePath));
         },
         /**
-         * Update existing contest. For internal usage only
+         * 
+         * @summary Payout rewards for this contest in token. For internal usage only
+         * @param {number} id 
+         * @param {ApiContestTokenPayoutInfo} apiContestTokenPayoutInfo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        payoutContestRewardsInToken(id: number, apiContestTokenPayoutInfo: ApiContestTokenPayoutInfo, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiContestTokenPayoutAccrual>> {
+            return localVarFp.payoutContestRewardsInToken(id, apiContestTokenPayoutInfo, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Update existing contest. For internal usage only
          * @param {number} id 
          * @param {ApiContestInfo} apiContestInfo 
          * @param {*} [options] Override http request option.
@@ -4653,7 +5035,8 @@ export const ContestsApiFactory = function (configuration?: Configuration, baseP
  */
 export class ContestsApi extends BaseAPI {
     /**
-     * Create new contest. For internal usage only
+     * 
+     * @summary Create new contest. For internal usage only
      * @param {ApiContestInfo} apiContestInfo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4664,7 +5047,8 @@ export class ContestsApi extends BaseAPI {
     }
 
     /**
-     * Get contest
+     * 
+     * @summary Get contest
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4675,7 +5059,8 @@ export class ContestsApi extends BaseAPI {
     }
 
     /**
-     * Get top users\' stats for contest
+     * 
+     * @summary Get top users\' stats for contest
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4686,7 +5071,8 @@ export class ContestsApi extends BaseAPI {
     }
 
     /**
-     * Get user stats for contest
+     * 
+     * @summary Get user stats for contest
      * @param {number} id 
      * @param {string} address 
      * @param {string} xVerify 
@@ -4699,7 +5085,8 @@ export class ContestsApi extends BaseAPI {
     }
 
     /**
-     * Get contests
+     * 
+     * @summary Get contests
      * @param {boolean} [active] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -4710,7 +5097,21 @@ export class ContestsApi extends BaseAPI {
     }
 
     /**
-     * Update existing contest. For internal usage only
+     * 
+     * @summary Payout rewards for this contest in token. For internal usage only
+     * @param {number} id 
+     * @param {ApiContestTokenPayoutInfo} apiContestTokenPayoutInfo 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ContestsApi
+     */
+    public payoutContestRewardsInToken(id: number, apiContestTokenPayoutInfo: ApiContestTokenPayoutInfo, options?: RawAxiosRequestConfig) {
+        return ContestsApiFp(this.configuration).payoutContestRewardsInToken(id, apiContestTokenPayoutInfo, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Update existing contest. For internal usage only
      * @param {number} id 
      * @param {ApiContestInfo} apiContestInfo 
      * @param {*} [options] Override http request option.
@@ -4719,6 +5120,425 @@ export class ContestsApi extends BaseAPI {
      */
     public updateContest(id: number, apiContestInfo: ApiContestInfo, options?: RawAxiosRequestConfig) {
         return ContestsApiFp(this.configuration).updateContest(id, apiContestInfo, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * DEXApi - axios parameter creator
+ * @export
+ */
+export const DEXApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Build transactions to create pool of the given asset pair
+         * @param {ApiDexPoolCreationRequest} apiDexPoolCreationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createDexPool: async (apiDexPoolCreationRequest: ApiDexPoolCreationRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'apiDexPoolCreationRequest' is not null or undefined
+            assertParamExists('createDexPool', 'apiDexPoolCreationRequest', apiDexPoolCreationRequest)
+            const localVarPath = `/v1/dex/pool`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiDexPoolCreationRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Build transaction to create vault for the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createDexVault: async (asset: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'asset' is not null or undefined
+            assertParamExists('createDexVault', 'asset', asset)
+            const localVarPath = `/v1/dex/vault/{asset}`
+                .replace(`{${"asset"}}`, encodeURIComponent(String(asset)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get address of the vault of the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getDexVaultAddress: async (asset: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'asset' is not null or undefined
+            assertParamExists('getDexVaultAddress', 'asset', asset)
+            const localVarPath = `/v1/dex/vault/{asset}`
+                .replace(`{${"asset"}}`, encodeURIComponent(String(asset)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Build transactions to provide liquidity to the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityProvisioningRequest} apiDexPoolLiquidityProvisioningRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        provideDexPoolLiquidity: async (address: string, apiDexPoolLiquidityProvisioningRequest: ApiDexPoolLiquidityProvisioningRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'address' is not null or undefined
+            assertParamExists('provideDexPoolLiquidity', 'address', address)
+            // verify required parameter 'apiDexPoolLiquidityProvisioningRequest' is not null or undefined
+            assertParamExists('provideDexPoolLiquidity', 'apiDexPoolLiquidityProvisioningRequest', apiDexPoolLiquidityProvisioningRequest)
+            const localVarPath = `/v1/dex/pool/{address}`
+                .replace(`{${"address"}}`, encodeURIComponent(String(address)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiDexPoolLiquidityProvisioningRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Build transaction to withdraw liquidity from the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityWithdrawalRequest} apiDexPoolLiquidityWithdrawalRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        withdrawDexPoolLiquidity: async (address: string, apiDexPoolLiquidityWithdrawalRequest: ApiDexPoolLiquidityWithdrawalRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'address' is not null or undefined
+            assertParamExists('withdrawDexPoolLiquidity', 'address', address)
+            // verify required parameter 'apiDexPoolLiquidityWithdrawalRequest' is not null or undefined
+            assertParamExists('withdrawDexPoolLiquidity', 'apiDexPoolLiquidityWithdrawalRequest', apiDexPoolLiquidityWithdrawalRequest)
+            const localVarPath = `/v1/dex/pool/{address}`
+                .replace(`{${"address"}}`, encodeURIComponent(String(address)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiDexPoolLiquidityWithdrawalRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * DEXApi - functional programming interface
+ * @export
+ */
+export const DEXApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = DEXApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Build transactions to create pool of the given asset pair
+         * @param {ApiDexPoolCreationRequest} apiDexPoolCreationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createDexPool(apiDexPoolCreationRequest: ApiDexPoolCreationRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiDexPoolCreationResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createDexPool(apiDexPoolCreationRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DEXApi.createDexPool']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Build transaction to create vault for the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async createDexVault(asset: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiTransactionBoc>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.createDexVault(asset, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DEXApi.createDexVault']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get address of the vault of the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getDexVaultAddress(asset: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getDexVaultAddress(asset, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DEXApi.getDexVaultAddress']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Build transactions to provide liquidity to the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityProvisioningRequest} apiDexPoolLiquidityProvisioningRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async provideDexPoolLiquidity(address: string, apiDexPoolLiquidityProvisioningRequest: ApiDexPoolLiquidityProvisioningRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiTransactionBoc>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.provideDexPoolLiquidity(address, apiDexPoolLiquidityProvisioningRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DEXApi.provideDexPoolLiquidity']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Build transaction to withdraw liquidity from the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityWithdrawalRequest} apiDexPoolLiquidityWithdrawalRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async withdrawDexPoolLiquidity(address: string, apiDexPoolLiquidityWithdrawalRequest: ApiDexPoolLiquidityWithdrawalRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiTransactionBoc>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.withdrawDexPoolLiquidity(address, apiDexPoolLiquidityWithdrawalRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DEXApi.withdrawDexPoolLiquidity']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * DEXApi - factory interface
+ * @export
+ */
+export const DEXApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = DEXApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Build transactions to create pool of the given asset pair
+         * @param {ApiDexPoolCreationRequest} apiDexPoolCreationRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createDexPool(apiDexPoolCreationRequest: ApiDexPoolCreationRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApiDexPoolCreationResponse> {
+            return localVarFp.createDexPool(apiDexPoolCreationRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Build transaction to create vault for the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        createDexVault(asset: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiTransactionBoc> {
+            return localVarFp.createDexVault(asset, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get address of the vault of the given asset
+         * @param {string} asset 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getDexVaultAddress(asset: string, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.getDexVaultAddress(asset, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Build transactions to provide liquidity to the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityProvisioningRequest} apiDexPoolLiquidityProvisioningRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        provideDexPoolLiquidity(address: string, apiDexPoolLiquidityProvisioningRequest: ApiDexPoolLiquidityProvisioningRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiTransactionBoc>> {
+            return localVarFp.provideDexPoolLiquidity(address, apiDexPoolLiquidityProvisioningRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Build transaction to withdraw liquidity from the pool of the given asset pair
+         * @param {string} address 
+         * @param {ApiDexPoolLiquidityWithdrawalRequest} apiDexPoolLiquidityWithdrawalRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        withdrawDexPoolLiquidity(address: string, apiDexPoolLiquidityWithdrawalRequest: ApiDexPoolLiquidityWithdrawalRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApiTransactionBoc> {
+            return localVarFp.withdrawDexPoolLiquidity(address, apiDexPoolLiquidityWithdrawalRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * DEXApi - object-oriented interface
+ * @export
+ * @class DEXApi
+ * @extends {BaseAPI}
+ */
+export class DEXApi extends BaseAPI {
+    /**
+     * 
+     * @summary Build transactions to create pool of the given asset pair
+     * @param {ApiDexPoolCreationRequest} apiDexPoolCreationRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DEXApi
+     */
+    public createDexPool(apiDexPoolCreationRequest: ApiDexPoolCreationRequest, options?: RawAxiosRequestConfig) {
+        return DEXApiFp(this.configuration).createDexPool(apiDexPoolCreationRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Build transaction to create vault for the given asset
+     * @param {string} asset 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DEXApi
+     */
+    public createDexVault(asset: string, options?: RawAxiosRequestConfig) {
+        return DEXApiFp(this.configuration).createDexVault(asset, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get address of the vault of the given asset
+     * @param {string} asset 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DEXApi
+     */
+    public getDexVaultAddress(asset: string, options?: RawAxiosRequestConfig) {
+        return DEXApiFp(this.configuration).getDexVaultAddress(asset, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Build transactions to provide liquidity to the pool of the given asset pair
+     * @param {string} address 
+     * @param {ApiDexPoolLiquidityProvisioningRequest} apiDexPoolLiquidityProvisioningRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DEXApi
+     */
+    public provideDexPoolLiquidity(address: string, apiDexPoolLiquidityProvisioningRequest: ApiDexPoolLiquidityProvisioningRequest, options?: RawAxiosRequestConfig) {
+        return DEXApiFp(this.configuration).provideDexPoolLiquidity(address, apiDexPoolLiquidityProvisioningRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Build transaction to withdraw liquidity from the pool of the given asset pair
+     * @param {string} address 
+     * @param {ApiDexPoolLiquidityWithdrawalRequest} apiDexPoolLiquidityWithdrawalRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DEXApi
+     */
+    public withdrawDexPoolLiquidity(address: string, apiDexPoolLiquidityWithdrawalRequest: ApiDexPoolLiquidityWithdrawalRequest, options?: RawAxiosRequestConfig) {
+        return DEXApiFp(this.configuration).withdrawDexPoolLiquidity(address, apiDexPoolLiquidityWithdrawalRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -5444,12 +6264,11 @@ export const ProfileApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5508,12 +6327,11 @@ export const ProfileApiAxiosParamCreator = function (configuration?: Configurati
                 localVarQueryParameter['page'] = page;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5555,14 +6373,13 @@ export const ProfileApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
-            if (xVerify != null) {
-                localVarHeaderParameter['x-verify'] = String(xVerify);
-            }
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xVerify != null) {
+                localVarHeaderParameter['x-verify'] = String(xVerify);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5858,9 +6675,82 @@ export const ReferralApiAxiosParamCreator = function (configuration?: Configurat
                 localVarQueryParameter['referral'] = referral;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Delete address alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteReferralAlias: async (alias: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'alias' is not null or undefined
+            assertParamExists('deleteReferralAlias', 'alias', alias)
+            const localVarPath = `/v1/referral/alias/{alias}`
+                .replace(`{${"alias"}}`, encodeURIComponent(String(alias)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get address for alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getReferralAliasValue: async (alias: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'alias' is not null or undefined
+            assertParamExists('getReferralAliasValue', 'alias', alias)
+            const localVarPath = `/v1/referral/alias/{alias}`
+                .replace(`{${"alias"}}`, encodeURIComponent(String(alias)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
 
     
@@ -5902,12 +6792,11 @@ export const ReferralApiAxiosParamCreator = function (configuration?: Configurat
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -5956,15 +6845,57 @@ export const ReferralApiAxiosParamCreator = function (configuration?: Configurat
                 localVarQueryParameter['page'] = page;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Set referral address alias
+         * @param {string} alias 
+         * @param {ApiReferralSetAliasRequest} apiReferralSetAliasRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        setReferralAlias: async (alias: string, apiReferralSetAliasRequest: ApiReferralSetAliasRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'alias' is not null or undefined
+            assertParamExists('setReferralAlias', 'alias', alias)
+            // verify required parameter 'apiReferralSetAliasRequest' is not null or undefined
+            assertParamExists('setReferralAlias', 'apiReferralSetAliasRequest', apiReferralSetAliasRequest)
+            const localVarPath = `/v1/referral/alias/{alias}`
+                .replace(`{${"alias"}}`, encodeURIComponent(String(alias)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiReferralSetAliasRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -6078,6 +7009,32 @@ export const ReferralApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Delete address alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async deleteReferralAlias(alias: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.deleteReferralAlias(alias, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ReferralApi.deleteReferralAlias']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get address for alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getReferralAliasValue(alias: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getReferralAliasValue(alias, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ReferralApi.getReferralAliasValue']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Get account\'s referral info
          * @param {string} address 
          * @param {string} xVerify TON proof for the given address
@@ -6104,6 +7061,20 @@ export const ReferralApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getReferralList(address, xVerify, size, page, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ReferralApi.getReferralList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Set referral address alias
+         * @param {string} alias 
+         * @param {ApiReferralSetAliasRequest} apiReferralSetAliasRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async setReferralAlias(alias: string, apiReferralSetAliasRequest: ApiReferralSetAliasRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.setReferralAlias(alias, apiReferralSetAliasRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ReferralApi.setReferralAlias']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -6157,6 +7128,26 @@ export const ReferralApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
+         * @summary Delete address alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        deleteReferralAlias(alias: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.deleteReferralAlias(alias, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get address for alias
+         * @param {string} alias 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getReferralAliasValue(alias: string, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.getReferralAliasValue(alias, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Get account\'s referral info
          * @param {string} address 
          * @param {string} xVerify TON proof for the given address
@@ -6178,6 +7169,17 @@ export const ReferralApiFactory = function (configuration?: Configuration, baseP
          */
         getReferralList(address: string, xVerify: string, size?: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiReferralInfo>> {
             return localVarFp.getReferralList(address, xVerify, size, page, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Set referral address alias
+         * @param {string} alias 
+         * @param {ApiReferralSetAliasRequest} apiReferralSetAliasRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        setReferralAlias(alias: string, apiReferralSetAliasRequest: ApiReferralSetAliasRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.setReferralAlias(alias, apiReferralSetAliasRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -6226,6 +7228,30 @@ export class ReferralApi extends BaseAPI {
 
     /**
      * 
+     * @summary Delete address alias
+     * @param {string} alias 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReferralApi
+     */
+    public deleteReferralAlias(alias: string, options?: RawAxiosRequestConfig) {
+        return ReferralApiFp(this.configuration).deleteReferralAlias(alias, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get address for alias
+     * @param {string} alias 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReferralApi
+     */
+    public getReferralAliasValue(alias: string, options?: RawAxiosRequestConfig) {
+        return ReferralApiFp(this.configuration).getReferralAliasValue(alias, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary Get account\'s referral info
      * @param {string} address 
      * @param {string} xVerify TON proof for the given address
@@ -6250,6 +7276,19 @@ export class ReferralApi extends BaseAPI {
      */
     public getReferralList(address: string, xVerify: string, size?: number, page?: number, options?: RawAxiosRequestConfig) {
         return ReferralApiFp(this.configuration).getReferralList(address, xVerify, size, page, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Set referral address alias
+     * @param {string} alias 
+     * @param {ApiReferralSetAliasRequest} apiReferralSetAliasRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ReferralApi
+     */
+    public setReferralAlias(alias: string, apiReferralSetAliasRequest: ApiReferralSetAliasRequest, options?: RawAxiosRequestConfig) {
+        return ReferralApiFp(this.configuration).setReferralAlias(alias, apiReferralSetAliasRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -6812,12 +7851,11 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -6863,14 +7901,13 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
-            if (xVerify != null) {
-                localVarHeaderParameter['x-verify'] = String(xVerify);
-            }
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xVerify != null) {
+                localVarHeaderParameter['x-verify'] = String(xVerify);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -6921,14 +7958,13 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
-            if (xVerify != null) {
-                localVarHeaderParameter['x-verify'] = String(xVerify);
-            }
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xVerify != null) {
+                localVarHeaderParameter['x-verify'] = String(xVerify);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -7079,12 +8115,11 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -7124,12 +8159,11 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -7255,12 +8289,11 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -7343,12 +8376,11 @@ export const StakingApiAxiosParamCreator = function (configuration?: Configurati
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8068,12 +9100,11 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8119,12 +9150,11 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
                 localVarQueryParameter['id'] = id;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8170,12 +9200,11 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
                 localVarQueryParameter['id'] = id;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8217,14 +9246,13 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
-            if (xVerify != null) {
-                localVarHeaderParameter['x-verify'] = String(xVerify);
-            }
-
 
     
             localVarHeaderParameter['Content-Type'] = 'application/json';
 
+            if (xVerify != null) {
+                localVarHeaderParameter['x-verify'] = String(xVerify);
+            }
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8284,12 +9312,11 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
                 localVarQueryParameter['before_id'] = beforeId;
             }
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
@@ -8328,12 +9355,11 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
             // authentication ApiKey required
             await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
+
+    
             if (xVerify != null) {
                 localVarHeaderParameter['x-verify'] = String(xVerify);
             }
-
-
-    
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
