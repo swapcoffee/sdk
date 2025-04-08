@@ -33,7 +33,8 @@ export const ApiAmmType = {
     ConstantProduct: 'constant_product',
     CubicStable: 'cubic_stable',
     CurveFiStable: 'curve_fi_stable',
-    ConcentratedV3: 'concentrated_v3'
+    ConcentratedV3: 'concentrated_v3',
+    Tonstakers: 'tonstakers'
 } as const;
 
 export type ApiAmmType = typeof ApiAmmType[keyof typeof ApiAmmType];
@@ -2252,6 +2253,12 @@ export interface ApiRoute {
      */
     'partner_commission_ton'?: number;
     /**
+     * Fees for the usage of MEV protection.
+     * @type {number}
+     * @memberof ApiRoute
+     */
+    'mev_protection_fee'?: number;
+    /**
      * 
      * @type {Array<ApiRoutingStep>}
      * @memberof ApiRoute
@@ -2306,6 +2313,12 @@ export interface ApiRouteRequest {
      * @memberof ApiRouteRequest
      */
     'pool_selector'?: ApiPoolSelector;
+    /**
+     * Whether a MEV protection should be enabled
+     * @type {boolean}
+     * @memberof ApiRouteRequest
+     */
+    'mev_protection'?: boolean;
     /**
      * 
      * @type {ApiRouteRequestAdditionalData}
@@ -2552,6 +2565,12 @@ export interface ApiStakingGlobalInfo {
      * @memberof ApiStakingGlobalInfo
      */
     'periods': Array<ApiStakingPositionPeriods>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiStakingGlobalInfo
+     */
+    'calculated_at_time'?: number;
 }
 /**
  * 
@@ -3011,6 +3030,44 @@ export type ApiStrategyOrderType = typeof ApiStrategyOrderType[keyof typeof ApiS
 /**
  * 
  * @export
+ * @interface ApiStrategyWalletPayout
+ */
+export interface ApiStrategyWalletPayout {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiStrategyWalletPayout
+     */
+    'address': string;
+    /**
+     * 
+     * @type {Array<ApiStrategyWalletPayoutEntry>}
+     * @memberof ApiStrategyWalletPayout
+     */
+    'entries': Array<ApiStrategyWalletPayoutEntry>;
+}
+/**
+ * 
+ * @export
+ * @interface ApiStrategyWalletPayoutEntry
+ */
+export interface ApiStrategyWalletPayoutEntry {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiStrategyWalletPayoutEntry
+     */
+    'token': string;
+    /**
+     * Absolute value
+     * @type {string}
+     * @memberof ApiStrategyWalletPayoutEntry
+     */
+    'amount': string;
+}
+/**
+ * 
+ * @export
  * @enum {string}
  */
 
@@ -3032,7 +3089,8 @@ export const ApiSupportedDex = {
     Dedust: 'dedust',
     StonfiV2: 'stonfi_v2',
     Coffee: 'coffee',
-    Tonco: 'tonco'
+    Tonco: 'tonco',
+    Tonstakers: 'tonstakers'
 } as const;
 
 export type ApiSupportedDex = typeof ApiSupportedDex[keyof typeof ApiSupportedDex];
@@ -3128,6 +3186,12 @@ export interface ApiSwapTransaction {
      * @memberof ApiSwapTransaction
      */
     'cell': string;
+    /**
+     * Base64-encoded stateInit cell. Used to deploy a contract
+     * @type {string}
+     * @memberof ApiSwapTransaction
+     */
+    'stateInit'?: string;
     /**
      * Internal message send mode. More: https://docs.ton.org/develop/smart-contracts/messages#message-modes
      * @type {number}
@@ -3546,6 +3610,12 @@ export interface ApiTransactionsRequest {
      * @memberof ApiTransactionsRequest
      */
     'custom_fee'?: ApiTransactionsCustomFee;
+    /**
+     * Whether a MEV protection should be enabled
+     * @type {boolean}
+     * @memberof ApiTransactionsRequest
+     */
+    'mev_protection'?: boolean;
     /**
      * Value of this field is a response from route building endpoint
      * @type {Array<ApiRoutingStep>}
@@ -4352,19 +4422,23 @@ export const BoostsApiAxiosParamCreator = function (configuration?: Configuratio
          * 
          * @summary Build transaction to close farm position in stonfi
          * @param {string} xVerify TON proof for the given address
+         * @param {string} poolAddress 
          * @param {string} positionAddress 
          * @param {string} userAddress 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        finishStonfiFarmPosition: async (xVerify: string, positionAddress: string, userAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        finishStonfiFarmPosition: async (xVerify: string, poolAddress: string, positionAddress: string, userAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'xVerify' is not null or undefined
             assertParamExists('finishStonfiFarmPosition', 'xVerify', xVerify)
+            // verify required parameter 'poolAddress' is not null or undefined
+            assertParamExists('finishStonfiFarmPosition', 'poolAddress', poolAddress)
             // verify required parameter 'positionAddress' is not null or undefined
             assertParamExists('finishStonfiFarmPosition', 'positionAddress', positionAddress)
             // verify required parameter 'userAddress' is not null or undefined
             assertParamExists('finishStonfiFarmPosition', 'userAddress', userAddress)
-            const localVarPath = `/v1/boost/stonfi/{position_address}/{user_address}`
+            const localVarPath = `/v1/boost/stonfi/{pool_address}/{position_address}/{user_address}`
+                .replace(`{${"pool_address"}}`, encodeURIComponent(String(poolAddress)))
                 .replace(`{${"position_address"}}`, encodeURIComponent(String(positionAddress)))
                 .replace(`{${"user_address"}}`, encodeURIComponent(String(userAddress)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -4652,13 +4726,14 @@ export const BoostsApiFp = function(configuration?: Configuration) {
          * 
          * @summary Build transaction to close farm position in stonfi
          * @param {string} xVerify TON proof for the given address
+         * @param {string} poolAddress 
          * @param {string} positionAddress 
          * @param {string} userAddress 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async finishStonfiFarmPosition(xVerify: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiTransactionResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.finishStonfiFarmPosition(xVerify, positionAddress, userAddress, options);
+        async finishStonfiFarmPosition(xVerify: string, poolAddress: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiTransactionResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.finishStonfiFarmPosition(xVerify, poolAddress, positionAddress, userAddress, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['BoostsApi.finishStonfiFarmPosition']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -4773,13 +4848,14 @@ export const BoostsApiFactory = function (configuration?: Configuration, basePat
          * 
          * @summary Build transaction to close farm position in stonfi
          * @param {string} xVerify TON proof for the given address
+         * @param {string} poolAddress 
          * @param {string} positionAddress 
          * @param {string} userAddress 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        finishStonfiFarmPosition(xVerify: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiTransactionResponse> {
-            return localVarFp.finishStonfiFarmPosition(xVerify, positionAddress, userAddress, options).then((request) => request(axios, basePath));
+        finishStonfiFarmPosition(xVerify: string, poolAddress: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiTransactionResponse> {
+            return localVarFp.finishStonfiFarmPosition(xVerify, poolAddress, positionAddress, userAddress, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -4880,14 +4956,15 @@ export class BoostsApi extends BaseAPI {
      * 
      * @summary Build transaction to close farm position in stonfi
      * @param {string} xVerify TON proof for the given address
+     * @param {string} poolAddress 
      * @param {string} positionAddress 
      * @param {string} userAddress 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof BoostsApi
      */
-    public finishStonfiFarmPosition(xVerify: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig) {
-        return BoostsApiFp(this.configuration).finishStonfiFarmPosition(xVerify, positionAddress, userAddress, options).then((request) => request(this.axios, this.basePath));
+    public finishStonfiFarmPosition(xVerify: string, poolAddress: string, positionAddress: string, userAddress: string, options?: RawAxiosRequestConfig) {
+        return BoostsApiFp(this.configuration).finishStonfiFarmPosition(xVerify, poolAddress, positionAddress, userAddress, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -6838,120 +6915,6 @@ export class DEXApi extends BaseAPI {
 
 
 /**
- * EntitiesApi - axios parameter creator
- * @export
- */
-export const EntitiesApiAxiosParamCreator = function (configuration?: Configuration) {
-    return {
-        /**
-         * 
-         * @summary Returns trading metrics for pools
-         * @param {Array<string>} poolsAddresses 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        getPoolsMetrics: async (poolsAddresses: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'poolsAddresses' is not null or undefined
-            assertParamExists('getPoolsMetrics', 'poolsAddresses', poolsAddresses)
-            const localVarPath = `/v1/pools/metrics`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication ApiKey required
-            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
-
-            if (poolsAddresses) {
-                localVarQueryParameter['pools_addresses'] = poolsAddresses;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-    }
-};
-
-/**
- * EntitiesApi - functional programming interface
- * @export
- */
-export const EntitiesApiFp = function(configuration?: Configuration) {
-    const localVarAxiosParamCreator = EntitiesApiAxiosParamCreator(configuration)
-    return {
-        /**
-         * 
-         * @summary Returns trading metrics for pools
-         * @param {Array<string>} poolsAddresses 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiPoolStatistics>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.getPoolsMetrics(poolsAddresses, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EntitiesApi.getPoolsMetrics']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-    }
-};
-
-/**
- * EntitiesApi - factory interface
- * @export
- */
-export const EntitiesApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
-    const localVarFp = EntitiesApiFp(configuration)
-    return {
-        /**
-         * 
-         * @summary Returns trading metrics for pools
-         * @param {Array<string>} poolsAddresses 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiPoolStatistics>> {
-            return localVarFp.getPoolsMetrics(poolsAddresses, options).then((request) => request(axios, basePath));
-        },
-    };
-};
-
-/**
- * EntitiesApi - object-oriented interface
- * @export
- * @class EntitiesApi
- * @extends {BaseAPI}
- */
-export class EntitiesApi extends BaseAPI {
-    /**
-     * 
-     * @summary Returns trading metrics for pools
-     * @param {Array<string>} poolsAddresses 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof EntitiesApi
-     */
-    public getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig) {
-        return EntitiesApiFp(this.configuration).getPoolsMetrics(poolsAddresses, options).then((request) => request(this.axios, this.basePath));
-    }
-}
-
-
-
-/**
  * EntityApi - axios parameter creator
  * @export
  */
@@ -7261,6 +7224,46 @@ export const EntityApiAxiosParamCreator = function (configuration?: Configuratio
         },
         /**
          * 
+         * @summary Returns trading metrics for pools
+         * @param {Array<string>} poolsAddresses 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPoolsMetrics: async (poolsAddresses: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'poolsAddresses' is not null or undefined
+            assertParamExists('getPoolsMetrics', 'poolsAddresses', poolsAddresses)
+            const localVarPath = `/v1/pools/metrics`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+            if (poolsAddresses) {
+                localVarQueryParameter['pools_addresses'] = poolsAddresses;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Returns information about the given token for the given blockchain
          * @param {string} blockchain 
          * @param {string} address 
@@ -7485,6 +7488,19 @@ export const EntityApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Returns trading metrics for pools
+         * @param {Array<string>} poolsAddresses 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiPoolStatistics>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPoolsMetrics(poolsAddresses, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EntityApi.getPoolsMetrics']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Returns information about the given token for the given blockchain
          * @param {string} blockchain 
          * @param {string} address 
@@ -7609,6 +7625,16 @@ export const EntityApiFactory = function (configuration?: Configuration, basePat
          */
         getPoolsByToken(blockchain: string, address: string, dexes?: Array<string>, size?: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiTrimmedPool>> {
             return localVarFp.getPoolsByToken(blockchain, address, dexes, size, page, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Returns trading metrics for pools
+         * @param {Array<string>} poolsAddresses 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiPoolStatistics>> {
+            return localVarFp.getPoolsMetrics(poolsAddresses, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -7742,6 +7768,18 @@ export class EntityApi extends BaseAPI {
 
     /**
      * 
+     * @summary Returns trading metrics for pools
+     * @param {Array<string>} poolsAddresses 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof EntityApi
+     */
+    public getPoolsMetrics(poolsAddresses: Array<string>, options?: RawAxiosRequestConfig) {
+        return EntityApiFp(this.configuration).getPoolsMetrics(poolsAddresses, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary Returns information about the given token for the given blockchain
      * @param {string} blockchain 
      * @param {string} address 
@@ -7858,6 +7896,43 @@ export const LiquidityProvisioningApiAxiosParamCreator = function (configuration
             if (queryId !== undefined) {
                 localVarQueryParameter['query_id'] = queryId;
             }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Returns pool total supply
+         * @param {string} poolAddress 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPoolTotalSupply: async (poolAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'poolAddress' is not null or undefined
+            assertParamExists('getPoolTotalSupply', 'poolAddress', poolAddress)
+            const localVarPath = `/v1/liquidity/{pool_address}/total-supply`
+                .replace(`{${"pool_address"}}`, encodeURIComponent(String(poolAddress)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
 
 
     
@@ -8013,7 +8088,7 @@ export const LiquidityProvisioningApiAxiosParamCreator = function (configuration
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -8112,6 +8187,19 @@ export const LiquidityProvisioningApiFp = function(configuration?: Configuration
             const localVarAxiosArgs = await localVarAxiosParamCreator.getLiquidityProvisionStatus(queryId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['LiquidityProvisioningApi.getLiquidityProvisionStatus']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Returns pool total supply
+         * @param {string} poolAddress 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getPoolTotalSupply(poolAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getPoolTotalSupply(poolAddress, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['LiquidityProvisioningApi.getPoolTotalSupply']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -8216,6 +8304,16 @@ export const LiquidityProvisioningApiFactory = function (configuration?: Configu
         },
         /**
          * 
+         * @summary Returns pool total supply
+         * @param {string} poolAddress 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getPoolTotalSupply(poolAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<string> {
+            return localVarFp.getPoolTotalSupply(poolAddress, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Returns list of pools that are possible for migration of LP.
          * @param {string} sourcePoolAddress Address of the pool from non-coffee DEX
          * @param {*} [options] Override http request option.
@@ -8301,6 +8399,18 @@ export class LiquidityProvisioningApi extends BaseAPI {
      */
     public getLiquidityProvisionStatus(queryId: number, options?: RawAxiosRequestConfig) {
         return LiquidityProvisioningApiFp(this.configuration).getLiquidityProvisionStatus(queryId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Returns pool total supply
+     * @param {string} poolAddress 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LiquidityProvisioningApi
+     */
+    public getPoolTotalSupply(poolAddress: string, options?: RawAxiosRequestConfig) {
+        return LiquidityProvisioningApiFp(this.configuration).getPoolTotalSupply(poolAddress, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -11821,6 +11931,45 @@ export const StrategiesApiAxiosParamCreator = function (configuration?: Configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Make a payout from strategy wallet to wallet\'s owner. For internal usage only.
+         * @param {ApiStrategyWalletPayout} apiStrategyWalletPayout 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        payoutFromStrategyWallet: async (apiStrategyWalletPayout: ApiStrategyWalletPayout, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'apiStrategyWalletPayout' is not null or undefined
+            assertParamExists('payoutFromStrategyWallet', 'apiStrategyWalletPayout', apiStrategyWalletPayout)
+            const localVarPath = `/v1/strategies/wallet/payout`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiStrategyWalletPayout, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -12018,6 +12167,19 @@ export const StrategiesApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['StrategiesApi.isUserEligibleForUsingStrategies']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Make a payout from strategy wallet to wallet\'s owner. For internal usage only.
+         * @param {ApiStrategyWalletPayout} apiStrategyWalletPayout 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async payoutFromStrategyWallet(apiStrategyWalletPayout: ApiStrategyWalletPayout, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.payoutFromStrategyWallet(apiStrategyWalletPayout, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['StrategiesApi.payoutFromStrategyWallet']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -12175,6 +12337,16 @@ export const StrategiesApiFactory = function (configuration?: Configuration, bas
          */
         isUserEligibleForUsingStrategies(address: string, xVerify: string, options?: RawAxiosRequestConfig): AxiosPromise<boolean> {
             return localVarFp.isUserEligibleForUsingStrategies(address, xVerify, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Make a payout from strategy wallet to wallet\'s owner. For internal usage only.
+         * @param {ApiStrategyWalletPayout} apiStrategyWalletPayout 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        payoutFromStrategyWallet(apiStrategyWalletPayout: ApiStrategyWalletPayout, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.payoutFromStrategyWallet(apiStrategyWalletPayout, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -12358,6 +12530,18 @@ export class StrategiesApi extends BaseAPI {
      */
     public isUserEligibleForUsingStrategies(address: string, xVerify: string, options?: RawAxiosRequestConfig) {
         return StrategiesApiFp(this.configuration).isUserEligibleForUsingStrategies(address, xVerify, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Make a payout from strategy wallet to wallet\'s owner. For internal usage only.
+     * @param {ApiStrategyWalletPayout} apiStrategyWalletPayout 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof StrategiesApi
+     */
+    public payoutFromStrategyWallet(apiStrategyWalletPayout: ApiStrategyWalletPayout, options?: RawAxiosRequestConfig) {
+        return StrategiesApiFp(this.configuration).payoutFromStrategyWallet(apiStrategyWalletPayout, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
