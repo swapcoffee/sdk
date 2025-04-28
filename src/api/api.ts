@@ -1599,6 +1599,123 @@ export interface ApiLpMigrationUserRequest {
 /**
  * 
  * @export
+ * @interface ApiMultiAssetInputAsset
+ */
+export interface ApiMultiAssetInputAsset {
+    /**
+     * 
+     * @type {ApiTokenAddress}
+     * @memberof ApiMultiAssetInputAsset
+     */
+    'token': ApiTokenAddress;
+    /**
+     * Input amount in tokens (not nano!) to be swapped
+     * @type {number}
+     * @memberof ApiMultiAssetInputAsset
+     */
+    'amount': number;
+}
+/**
+ * 
+ * @export
+ * @interface ApiMultiAssetRoute
+ */
+export interface ApiMultiAssetRoute {
+    /**
+     * 
+     * @type {Array<ApiRoute>}
+     * @memberof ApiMultiAssetRoute
+     */
+    'routes': Array<ApiRoute>;
+    /**
+     * 
+     * @type {ApiToken}
+     * @memberof ApiMultiAssetRoute
+     */
+    'output_token': ApiToken;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiMultiAssetRoute
+     */
+    'total_output_amount': number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiMultiAssetRoute
+     */
+    'total_savings'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiMultiAssetRoute
+     */
+    'total_estimated_cashback_usd'?: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiMultiAssetRoute
+     */
+    'total_partner_commission_ton'?: number;
+    /**
+     * Fees for the usage of MEV protection.
+     * @type {number}
+     * @memberof ApiMultiAssetRoute
+     */
+    'total_mev_protection_fee'?: number;
+}
+/**
+ * 
+ * @export
+ * @interface ApiMultiAssetRouteRequest
+ */
+export interface ApiMultiAssetRouteRequest {
+    /**
+     * 
+     * @type {Array<ApiMultiAssetInputAsset>}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'input_assets': Array<ApiMultiAssetInputAsset>;
+    /**
+     * 
+     * @type {ApiTokenAddress}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'output_asset': ApiTokenAddress;
+    /**
+     * Defines the maximum number of independent paths (i.e., transactions) . For v4 wallets, you can omit this or set it to 4; for v5 wallets, you can set it to 100 (this is our internal upper limit, and we may reduce it later). No more than 20 splits will be used for single input_asset.
+     * @type {number}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'max_splits'?: number;
+    /**
+     * Defines the maximum length of each path in tokens. It accepts values from [2; 5]. If it\'s 2, only direct swaps A -> B without multihops are possible. If it\'s 3, there can be a maximum of 1 intermediate token, i.e., A -> X -> B. If it\'s 4/5, there can be 2/3 intermediate tokens. A value of 2 deprives you of more profitable exchanges by finding market inefficiencies and does not allow you to exchange tokens without a direct pair (since there can be no intermediate tokens). The higher the value, the more profitable routes can be built, but the higher the likelihood that the user ends up with an intermediate token (since our blockchain is asynchronous, and some swap in the middle of the route may fail due to slippage).
+     * @type {number}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'max_length'?: number;
+    /**
+     * 
+     * @type {ApiPoolSelector}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'pool_selector'?: ApiPoolSelector;
+    /**
+     * Whether a MEV protection should be enabled
+     * @type {boolean}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'mev_protection'?: boolean;
+    /**
+     * 
+     * @type {ApiRouteRequestAdditionalData}
+     * @memberof ApiMultiAssetRouteRequest
+     */
+    'additional_data'?: ApiRouteRequestAdditionalData;
+}
+/**
+ * 
+ * @export
  * @interface ApiPartnerSettings
  */
 export interface ApiPartnerSettings {
@@ -2296,7 +2413,7 @@ export interface ApiRouteRequest {
      */
     'output_amount'?: number;
     /**
-     * Defines the maximum number of independent paths (i.e., transactions) the route can split into. For v4 wallets, you can omit this or set it to 4; for v5 wallets, you can set it to 20 (this is our internal upper limit, and we may reduce it to 10).
+     * Defines the maximum number of independent paths (i.e., transactions) the route can split into. For v4 wallets, you can omit this or set it to 4; for v5 wallets, you can set it to 20 (this is our internal upper limit, and we may reduce it later to something like 10).
      * @type {number}
      * @memberof ApiRouteRequest
      */
@@ -2991,6 +3108,12 @@ export interface ApiStrategyOrderCreationRequest {
      * @memberof ApiStrategyOrderCreationRequest
      */
     'slippage': number;
+    /**
+     * May be set whilst building transactions from B2B partnership products
+     * @type {string}
+     * @memberof ApiStrategyOrderCreationRequest
+     */
+    'referral_name'?: string;
 }
 
 
@@ -3084,7 +3207,7 @@ export type ApiSupportedBlockchain = typeof ApiSupportedBlockchain[keyof typeof 
  * @enum {string}
  */
 
-export const ApiSupportedDex = {
+export const ApiSupportedYields = {
     Stonfi: 'stonfi',
     Dedust: 'dedust',
     StonfiV2: 'stonfi_v2',
@@ -3093,7 +3216,7 @@ export const ApiSupportedDex = {
     Tonstakers: 'tonstakers'
 } as const;
 
-export type ApiSupportedDex = typeof ApiSupportedDex[keyof typeof ApiSupportedDex];
+export type ApiSupportedYields = typeof ApiSupportedYields[keyof typeof ApiSupportedYields];
 
 
 /**
@@ -3299,6 +3422,46 @@ export interface ApiTokenMetadata {
      */
     'listed': boolean;
 }
+/**
+ * 
+ * @export
+ * @interface ApiTokenPriceEntry
+ */
+export interface ApiTokenPriceEntry {
+    /**
+     * 
+     * @type {string}
+     * @memberof ApiTokenPriceEntry
+     */
+    'address': string;
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiTokenPriceEntry
+     */
+    'usd_price': number;
+}
+/**
+ * 
+ * @export
+ * @interface ApiTokenPricesRequest
+ */
+export interface ApiTokenPricesRequest {
+    /**
+     * 
+     * @type {ApiSupportedBlockchain}
+     * @memberof ApiTokenPricesRequest
+     */
+    'blockchain': ApiSupportedBlockchain;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof ApiTokenPricesRequest
+     */
+    'addresses': Array<string>;
+}
+
+
 /**
  * 
  * @export
@@ -3945,6 +4108,176 @@ export const ApiWithdrawalType = {
 
 export type ApiWithdrawalType = typeof ApiWithdrawalType[keyof typeof ApiWithdrawalType];
 
+
+/**
+ * 
+ * @export
+ * @interface ApiYieldDetails
+ */
+export interface ApiYieldDetails {
+    /**
+     * 
+     * @type {ApiPoolStatistics}
+     * @memberof ApiYieldDetails
+     */
+    'pool_statistics': ApiPoolStatistics;
+    /**
+     * 
+     * @type {ApiYieldDetailsPool}
+     * @memberof ApiYieldDetails
+     */
+    'pool': ApiYieldDetailsPool;
+}
+/**
+ * 
+ * @export
+ * @interface ApiYieldDetailsDex
+ */
+export interface ApiYieldDetailsDex {
+    /**
+     * 
+     * @type {ApiPool}
+     * @memberof ApiYieldDetailsDex
+     */
+    'pool': ApiPool;
+    /**
+     * 
+     * @type {Array<ApiBoost>}
+     * @memberof ApiYieldDetailsDex
+     */
+    'boosts': Array<ApiBoost>;
+    /**
+     * Absolute value of total minted LP for this pool
+     * @type {string}
+     * @memberof ApiYieldDetailsDex
+     */
+    'total_supply': string;
+}
+/**
+ * @type ApiYieldDetailsPool
+ * @export
+ */
+export type ApiYieldDetailsPool = { yieldTypeResolver: 'dex_pool' } & ApiYieldDetailsDex;
+
+/**
+ * 
+ * @export
+ * @interface ApiYieldInteractionRequest
+ */
+export interface ApiYieldInteractionRequest {
+    /**
+     * 
+     * @type {ApiYieldInteractionRequestRequestData}
+     * @memberof ApiYieldInteractionRequest
+     */
+    'request_data': ApiYieldInteractionRequestRequestData;
+}
+/**
+ * 
+ * @export
+ * @interface ApiYieldInteractionRequestDexStonfiWithdrawFromStaking
+ */
+export interface ApiYieldInteractionRequestDexStonfiWithdrawFromStaking {
+    /**
+     * Stonfi farm position address
+     * @type {string}
+     * @memberof ApiYieldInteractionRequestDexStonfiWithdrawFromStaking
+     */
+    'position_address': string;
+}
+/**
+ * @type ApiYieldInteractionRequestRequestData
+ * @export
+ */
+export type ApiYieldInteractionRequestRequestData = { yieldTypeResolver: 'dex_provide_liquidity' } & ApiDexPoolLiquidityProvisioningRequest | { yieldTypeResolver: 'dex_stonfi_lock_staking' } & ApiStonfiFarmRequest | { yieldTypeResolver: 'dex_stonfi_withdraw_staking' } & ApiYieldInteractionRequestDexStonfiWithdrawFromStaking | { yieldTypeResolver: 'dex_withdraw_liquidity' } & ApiDexPoolLiquidityWithdrawalRequest;
+
+/**
+ * 
+ * @export
+ * @interface ApiYieldSearchResponse
+ */
+export interface ApiYieldSearchResponse {
+    /**
+     * 
+     * @type {number}
+     * @memberof ApiYieldSearchResponse
+     */
+    'total_count': number;
+    /**
+     * 
+     * @type {Array<ApiYieldSearchWrapper>}
+     * @memberof ApiYieldSearchResponse
+     */
+    'pools': Array<ApiYieldSearchWrapper>;
+}
+/**
+ * 
+ * @export
+ * @interface ApiYieldSearchWrapper
+ */
+export interface ApiYieldSearchWrapper {
+    /**
+     * 
+     * @type {ApiPoolStatistics}
+     * @memberof ApiYieldSearchWrapper
+     */
+    'pool_statistics': ApiPoolStatistics;
+    /**
+     * 
+     * @type {ApiYieldSearchWrapperPool}
+     * @memberof ApiYieldSearchWrapper
+     */
+    'pool': ApiYieldSearchWrapperPool;
+}
+/**
+ * @type ApiYieldSearchWrapperPool
+ * @export
+ */
+export type ApiYieldSearchWrapperPool = { yieldTypeResolver: 'dex_pool' } & ApiPool;
+
+/**
+ * 
+ * @export
+ * @interface ApiYieldUserDetails
+ */
+export interface ApiYieldUserDetails {
+    /**
+     * 
+     * @type {ApiYieldUserDetailsPool}
+     * @memberof ApiYieldUserDetails
+     */
+    'pool': ApiYieldUserDetailsPool;
+}
+/**
+ * 
+ * @export
+ * @interface ApiYieldUserDetailsDex
+ */
+export interface ApiYieldUserDetailsDex {
+    /**
+     * Absolute value, user\'s LP amount
+     * @type {string}
+     * @memberof ApiYieldUserDetailsDex
+     */
+    'user_lp_amount': string;
+    /**
+     * User\'s jetton wallet, where LP tokens are stored
+     * @type {string}
+     * @memberof ApiYieldUserDetailsDex
+     */
+    'user_lp_wallet': string;
+    /**
+     * Available boosts to claim
+     * @type {Array<ApiClaimingTokenStats>}
+     * @memberof ApiYieldUserDetailsDex
+     */
+    'boosts': Array<ApiClaimingTokenStats>;
+}
+/**
+ * @type ApiYieldUserDetailsPool
+ * @export
+ */
+export type ApiYieldUserDetailsPool = { yieldTypeResolver: 'dex_pool' } & ApiYieldUserDetailsDex;
 
 /**
  * 
@@ -7077,7 +7410,7 @@ export const EntityApiAxiosParamCreator = function (configuration?: Configuratio
          * 
          * @summary Returns list of pools which correspond to the given params
          * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
-         * @param {Array<ApiSupportedDex>} [dexes] If set, only pools from given DEXes will be returned
+         * @param {Array<ApiSupportedYields>} [dexes] If set, only pools from given DEXes will be returned
          * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
          * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
          * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
@@ -7091,7 +7424,7 @@ export const EntityApiAxiosParamCreator = function (configuration?: Configuratio
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPools: async (blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedDex>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        getPools: async (blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/v1/pools`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -7305,6 +7638,45 @@ export const EntityApiAxiosParamCreator = function (configuration?: Configuratio
         },
         /**
          * 
+         * @summary Returns prices for given tokens
+         * @param {ApiTokenPricesRequest} apiTokenPricesRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getTokenPrices: async (apiTokenPricesRequest: ApiTokenPricesRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'apiTokenPricesRequest' is not null or undefined
+            assertParamExists('getTokenPrices', 'apiTokenPricesRequest', apiTokenPricesRequest)
+            const localVarPath = `/v1/token/price`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiTokenPricesRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Returns list of tokens supported by the service
          * @param {boolean} [listed] 
          * @param {*} [options] Override http request option.
@@ -7449,7 +7821,7 @@ export const EntityApiFp = function(configuration?: Configuration) {
          * 
          * @summary Returns list of pools which correspond to the given params
          * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
-         * @param {Array<ApiSupportedDex>} [dexes] If set, only pools from given DEXes will be returned
+         * @param {Array<ApiSupportedYields>} [dexes] If set, only pools from given DEXes will be returned
          * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
          * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
          * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
@@ -7463,7 +7835,7 @@ export const EntityApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedDex>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiPoolsSearchResponse>>> {
+        async getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiPoolsSearchResponse>>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getPools(blockchains, dexes, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EntityApi.getPools']?.[localVarOperationServerIndex]?.url;
@@ -7511,6 +7883,19 @@ export const EntityApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.getToken(blockchain, address, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EntityApi.getToken']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Returns prices for given tokens
+         * @param {ApiTokenPricesRequest} apiTokenPricesRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getTokenPrices(apiTokenPricesRequest: ApiTokenPricesRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiTokenPriceEntry>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getTokenPrices(apiTokenPricesRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['EntityApi.getTokenPrices']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -7595,7 +7980,7 @@ export const EntityApiFactory = function (configuration?: Configuration, basePat
          * 
          * @summary Returns list of pools which correspond to the given params
          * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
-         * @param {Array<ApiSupportedDex>} [dexes] If set, only pools from given DEXes will be returned
+         * @param {Array<ApiSupportedYields>} [dexes] If set, only pools from given DEXes will be returned
          * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
          * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
          * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
@@ -7609,7 +7994,7 @@ export const EntityApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedDex>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiPoolsSearchResponse>> {
+        getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiPoolsSearchResponse>> {
             return localVarFp.getPools(blockchains, dexes, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options).then((request) => request(axios, basePath));
         },
         /**
@@ -7646,6 +8031,16 @@ export const EntityApiFactory = function (configuration?: Configuration, basePat
          */
         getToken(blockchain: string, address: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiToken> {
             return localVarFp.getToken(blockchain, address, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Returns prices for given tokens
+         * @param {ApiTokenPricesRequest} apiTokenPricesRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getTokenPrices(apiTokenPricesRequest: ApiTokenPricesRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiTokenPriceEntry>> {
+            return localVarFp.getTokenPrices(apiTokenPricesRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -7731,7 +8126,7 @@ export class EntityApi extends BaseAPI {
      * 
      * @summary Returns list of pools which correspond to the given params
      * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
-     * @param {Array<ApiSupportedDex>} [dexes] If set, only pools from given DEXes will be returned
+     * @param {Array<ApiSupportedYields>} [dexes] If set, only pools from given DEXes will be returned
      * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
      * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
      * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
@@ -7746,7 +8141,7 @@ export class EntityApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof EntityApi
      */
-    public getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedDex>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig) {
+    public getPools(blockchains?: Array<ApiSupportedBlockchain>, dexes?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig) {
         return EntityApiFp(this.configuration).getPools(blockchains, dexes, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options).then((request) => request(this.axios, this.basePath));
     }
 
@@ -7789,6 +8184,18 @@ export class EntityApi extends BaseAPI {
      */
     public getToken(blockchain: string, address: string, options?: RawAxiosRequestConfig) {
         return EntityApiFp(this.configuration).getToken(blockchain, address, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Returns prices for given tokens
+     * @param {ApiTokenPricesRequest} apiTokenPricesRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof EntityApi
+     */
+    public getTokenPrices(apiTokenPricesRequest: ApiTokenPricesRequest, options?: RawAxiosRequestConfig) {
+        return EntityApiFp(this.configuration).getTokenPrices(apiTokenPricesRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -9922,6 +10329,45 @@ export const RoutingApiAxiosParamCreator = function (configuration?: Configurati
     return {
         /**
          * 
+         * @summary Returns the best route for the given list of input tokens and output token
+         * @param {ApiMultiAssetRouteRequest} apiMultiAssetRouteRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        buildMultiAssetRoute: async (apiMultiAssetRouteRequest: ApiMultiAssetRouteRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'apiMultiAssetRouteRequest' is not null or undefined
+            assertParamExists('buildMultiAssetRoute', 'apiMultiAssetRouteRequest', apiMultiAssetRouteRequest)
+            const localVarPath = `/v1/route/multi`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiMultiAssetRouteRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Returns the best route for the given trade pair
          * @param {ApiRouteRequest} apiRouteRequest 
          * @param {*} [options] Override http request option.
@@ -10169,6 +10615,19 @@ export const RoutingApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary Returns the best route for the given list of input tokens and output token
+         * @param {ApiMultiAssetRouteRequest} apiMultiAssetRouteRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async buildMultiAssetRoute(apiMultiAssetRouteRequest: ApiMultiAssetRouteRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiMultiAssetRoute>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.buildMultiAssetRoute(apiMultiAssetRouteRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['RoutingApi.buildMultiAssetRoute']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Returns the best route for the given trade pair
          * @param {ApiRouteRequest} apiRouteRequest 
          * @param {*} [options] Override http request option.
@@ -10258,6 +10717,16 @@ export const RoutingApiFactory = function (configuration?: Configuration, basePa
     return {
         /**
          * 
+         * @summary Returns the best route for the given list of input tokens and output token
+         * @param {ApiMultiAssetRouteRequest} apiMultiAssetRouteRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        buildMultiAssetRoute(apiMultiAssetRouteRequest: ApiMultiAssetRouteRequest, options?: RawAxiosRequestConfig): AxiosPromise<ApiMultiAssetRoute> {
+            return localVarFp.buildMultiAssetRoute(apiMultiAssetRouteRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Returns the best route for the given trade pair
          * @param {ApiRouteRequest} apiRouteRequest 
          * @param {*} [options] Override http request option.
@@ -10327,6 +10796,18 @@ export const RoutingApiFactory = function (configuration?: Configuration, basePa
  * @extends {BaseAPI}
  */
 export class RoutingApi extends BaseAPI {
+    /**
+     * 
+     * @summary Returns the best route for the given list of input tokens and output token
+     * @param {ApiMultiAssetRouteRequest} apiMultiAssetRouteRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof RoutingApi
+     */
+    public buildMultiAssetRoute(apiMultiAssetRouteRequest: ApiMultiAssetRouteRequest, options?: RawAxiosRequestConfig) {
+        return RoutingApiFp(this.configuration).buildMultiAssetRoute(apiMultiAssetRouteRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary Returns the best route for the given trade pair
@@ -12725,6 +13206,520 @@ export class TonApi extends BaseAPI {
      */
     public getWalletVersion(address: string, options?: RawAxiosRequestConfig) {
         return TonApiFp(this.configuration).getWalletVersion(address, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * YieldApi - axios parameter creator
+ * @export
+ */
+export const YieldApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Returns detailed information about requested pool
+         * @param {string} poolAddress Pool address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldDetails: async (poolAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'poolAddress' is not null or undefined
+            assertParamExists('getYieldDetails', 'poolAddress', poolAddress)
+            const localVarPath = `/v1/yield/pool/{pool_address}`
+                .replace(`{${"pool_address"}}`, encodeURIComponent(String(poolAddress)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Returns status of interaction with yield pool operation
+         * @param {Array<string>} queryId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldPoolInteractionStatus: async (queryId: Array<string>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryId' is not null or undefined
+            assertParamExists('getYieldPoolInteractionStatus', 'queryId', queryId)
+            const localVarPath = `/v1/yield/result`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+            if (queryId) {
+                localVarQueryParameter['query_id'] = queryId;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Returns list of pools which correspond to the given params
+         * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
+         * @param {Array<ApiSupportedYields>} [providers] If set, only pools from given pool providers will be returned
+         * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
+         * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
+         * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
+         * @param {string} [withLiquidityFrom] If set, returns only pools in which liquidity has been partially provisioned by the given address
+         * @param {string} [searchText] If set, look for given (sub-)text within pool\&#39;s address, token tickers and addresses
+         * @param {ApiPoolSortOrder} [order] 
+         * @param {boolean} [descendingOrder] 
+         * @param {boolean} [inGroups] If set, groups pools by liquidity providers, then handles and returns each group separately
+         * @param {number} [size] 
+         * @param {number} [page] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldSearchResponse: async (blockchains?: Array<ApiSupportedBlockchain>, providers?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/v1/yield/pools`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+            if (blockchains) {
+                localVarQueryParameter['blockchains'] = blockchains;
+            }
+
+            if (providers) {
+                localVarQueryParameter['providers'] = providers;
+            }
+
+            if (trusted !== undefined) {
+                localVarQueryParameter['trusted'] = trusted;
+            }
+
+            if (withActiveBoosts !== undefined) {
+                localVarQueryParameter['with_active_boosts'] = withActiveBoosts;
+            }
+
+            if (recentlyCreated !== undefined) {
+                localVarQueryParameter['recently_created'] = recentlyCreated;
+            }
+
+            if (withLiquidityFrom !== undefined) {
+                localVarQueryParameter['with_liquidity_from'] = withLiquidityFrom;
+            }
+
+            if (searchText !== undefined) {
+                localVarQueryParameter['search_text'] = searchText;
+            }
+
+            if (order !== undefined) {
+                localVarQueryParameter['order'] = order;
+            }
+
+            if (descendingOrder !== undefined) {
+                localVarQueryParameter['descending_order'] = descendingOrder;
+            }
+
+            if (inGroups !== undefined) {
+                localVarQueryParameter['in_groups'] = inGroups;
+            }
+
+            if (size !== undefined) {
+                localVarQueryParameter['size'] = size;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Returns detailed information about user\'s position in the pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldUserDetails: async (poolAddress: string, userAddress: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'poolAddress' is not null or undefined
+            assertParamExists('getYieldUserDetails', 'poolAddress', poolAddress)
+            // verify required parameter 'userAddress' is not null or undefined
+            assertParamExists('getYieldUserDetails', 'userAddress', userAddress)
+            const localVarPath = `/v1/yield/pool/{pool_address}/{user_address}`
+                .replace(`{${"pool_address"}}`, encodeURIComponent(String(poolAddress)))
+                .replace(`{${"user_address"}}`, encodeURIComponent(String(userAddress)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Interact with yield pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {ApiYieldInteractionRequest} apiYieldInteractionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        interactYieldPoolUser: async (poolAddress: string, userAddress: string, apiYieldInteractionRequest: ApiYieldInteractionRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'poolAddress' is not null or undefined
+            assertParamExists('interactYieldPoolUser', 'poolAddress', poolAddress)
+            // verify required parameter 'userAddress' is not null or undefined
+            assertParamExists('interactYieldPoolUser', 'userAddress', userAddress)
+            // verify required parameter 'apiYieldInteractionRequest' is not null or undefined
+            assertParamExists('interactYieldPoolUser', 'apiYieldInteractionRequest', apiYieldInteractionRequest)
+            const localVarPath = `/v1/yield/pool/{pool_address}/{user_address}`
+                .replace(`{${"pool_address"}}`, encodeURIComponent(String(poolAddress)))
+                .replace(`{${"user_address"}}`, encodeURIComponent(String(userAddress)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication ApiKey required
+            await setApiKeyToObject(localVarHeaderParameter, "X-Api-Key", configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(apiYieldInteractionRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * YieldApi - functional programming interface
+ * @export
+ */
+export const YieldApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = YieldApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Returns detailed information about requested pool
+         * @param {string} poolAddress Pool address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getYieldDetails(poolAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiYieldDetails>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getYieldDetails(poolAddress, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['YieldApi.getYieldDetails']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Returns status of interaction with yield pool operation
+         * @param {Array<string>} queryId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getYieldPoolInteractionStatus(queryId: Array<string>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiTxOperationStatus>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getYieldPoolInteractionStatus(queryId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['YieldApi.getYieldPoolInteractionStatus']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Returns list of pools which correspond to the given params
+         * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
+         * @param {Array<ApiSupportedYields>} [providers] If set, only pools from given pool providers will be returned
+         * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
+         * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
+         * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
+         * @param {string} [withLiquidityFrom] If set, returns only pools in which liquidity has been partially provisioned by the given address
+         * @param {string} [searchText] If set, look for given (sub-)text within pool\&#39;s address, token tickers and addresses
+         * @param {ApiPoolSortOrder} [order] 
+         * @param {boolean} [descendingOrder] 
+         * @param {boolean} [inGroups] If set, groups pools by liquidity providers, then handles and returns each group separately
+         * @param {number} [size] 
+         * @param {number} [page] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getYieldSearchResponse(blockchains?: Array<ApiSupportedBlockchain>, providers?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiYieldSearchResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getYieldSearchResponse(blockchains, providers, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['YieldApi.getYieldSearchResponse']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Returns detailed information about user\'s position in the pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async getYieldUserDetails(poolAddress: string, userAddress: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ApiYieldUserDetails>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.getYieldUserDetails(poolAddress, userAddress, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['YieldApi.getYieldUserDetails']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Interact with yield pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {ApiYieldInteractionRequest} apiYieldInteractionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async interactYieldPoolUser(poolAddress: string, userAddress: string, apiYieldInteractionRequest: ApiYieldInteractionRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ApiTransactionResponse>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.interactYieldPoolUser(poolAddress, userAddress, apiYieldInteractionRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['YieldApi.interactYieldPoolUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * YieldApi - factory interface
+ * @export
+ */
+export const YieldApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = YieldApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Returns detailed information about requested pool
+         * @param {string} poolAddress Pool address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldDetails(poolAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiYieldDetails> {
+            return localVarFp.getYieldDetails(poolAddress, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Returns status of interaction with yield pool operation
+         * @param {Array<string>} queryId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldPoolInteractionStatus(queryId: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiTxOperationStatus>> {
+            return localVarFp.getYieldPoolInteractionStatus(queryId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Returns list of pools which correspond to the given params
+         * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
+         * @param {Array<ApiSupportedYields>} [providers] If set, only pools from given pool providers will be returned
+         * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
+         * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
+         * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
+         * @param {string} [withLiquidityFrom] If set, returns only pools in which liquidity has been partially provisioned by the given address
+         * @param {string} [searchText] If set, look for given (sub-)text within pool\&#39;s address, token tickers and addresses
+         * @param {ApiPoolSortOrder} [order] 
+         * @param {boolean} [descendingOrder] 
+         * @param {boolean} [inGroups] If set, groups pools by liquidity providers, then handles and returns each group separately
+         * @param {number} [size] 
+         * @param {number} [page] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldSearchResponse(blockchains?: Array<ApiSupportedBlockchain>, providers?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiYieldSearchResponse>> {
+            return localVarFp.getYieldSearchResponse(blockchains, providers, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Returns detailed information about user\'s position in the pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        getYieldUserDetails(poolAddress: string, userAddress: string, options?: RawAxiosRequestConfig): AxiosPromise<ApiYieldUserDetails> {
+            return localVarFp.getYieldUserDetails(poolAddress, userAddress, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Interact with yield pool
+         * @param {string} poolAddress Pool address
+         * @param {string} userAddress User address
+         * @param {ApiYieldInteractionRequest} apiYieldInteractionRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        interactYieldPoolUser(poolAddress: string, userAddress: string, apiYieldInteractionRequest: ApiYieldInteractionRequest, options?: RawAxiosRequestConfig): AxiosPromise<Array<ApiTransactionResponse>> {
+            return localVarFp.interactYieldPoolUser(poolAddress, userAddress, apiYieldInteractionRequest, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * YieldApi - object-oriented interface
+ * @export
+ * @class YieldApi
+ * @extends {BaseAPI}
+ */
+export class YieldApi extends BaseAPI {
+    /**
+     * 
+     * @summary Returns detailed information about requested pool
+     * @param {string} poolAddress Pool address
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof YieldApi
+     */
+    public getYieldDetails(poolAddress: string, options?: RawAxiosRequestConfig) {
+        return YieldApiFp(this.configuration).getYieldDetails(poolAddress, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Returns status of interaction with yield pool operation
+     * @param {Array<string>} queryId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof YieldApi
+     */
+    public getYieldPoolInteractionStatus(queryId: Array<string>, options?: RawAxiosRequestConfig) {
+        return YieldApiFp(this.configuration).getYieldPoolInteractionStatus(queryId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Returns list of pools which correspond to the given params
+     * @param {Array<ApiSupportedBlockchain>} [blockchains] If set, only pools from given blockchains will be returned
+     * @param {Array<ApiSupportedYields>} [providers] If set, only pools from given pool providers will be returned
+     * @param {boolean} [trusted] Returns only those pools which are trusted by DEXes or community
+     * @param {boolean} [withActiveBoosts] Returns only pools which have active boosts
+     * @param {boolean} [recentlyCreated] Returns only pools created within last 24 hours
+     * @param {string} [withLiquidityFrom] If set, returns only pools in which liquidity has been partially provisioned by the given address
+     * @param {string} [searchText] If set, look for given (sub-)text within pool\&#39;s address, token tickers and addresses
+     * @param {ApiPoolSortOrder} [order] 
+     * @param {boolean} [descendingOrder] 
+     * @param {boolean} [inGroups] If set, groups pools by liquidity providers, then handles and returns each group separately
+     * @param {number} [size] 
+     * @param {number} [page] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof YieldApi
+     */
+    public getYieldSearchResponse(blockchains?: Array<ApiSupportedBlockchain>, providers?: Array<ApiSupportedYields>, trusted?: boolean, withActiveBoosts?: boolean, recentlyCreated?: boolean, withLiquidityFrom?: string, searchText?: string, order?: ApiPoolSortOrder, descendingOrder?: boolean, inGroups?: boolean, size?: number, page?: number, options?: RawAxiosRequestConfig) {
+        return YieldApiFp(this.configuration).getYieldSearchResponse(blockchains, providers, trusted, withActiveBoosts, recentlyCreated, withLiquidityFrom, searchText, order, descendingOrder, inGroups, size, page, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Returns detailed information about user\'s position in the pool
+     * @param {string} poolAddress Pool address
+     * @param {string} userAddress User address
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof YieldApi
+     */
+    public getYieldUserDetails(poolAddress: string, userAddress: string, options?: RawAxiosRequestConfig) {
+        return YieldApiFp(this.configuration).getYieldUserDetails(poolAddress, userAddress, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Interact with yield pool
+     * @param {string} poolAddress Pool address
+     * @param {string} userAddress User address
+     * @param {ApiYieldInteractionRequest} apiYieldInteractionRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof YieldApi
+     */
+    public interactYieldPoolUser(poolAddress: string, userAddress: string, apiYieldInteractionRequest: ApiYieldInteractionRequest, options?: RawAxiosRequestConfig) {
+        return YieldApiFp(this.configuration).interactYieldPoolUser(poolAddress, userAddress, apiYieldInteractionRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
