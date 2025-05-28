@@ -1,6 +1,6 @@
 {
   "name": "@swap-coffee/sdk",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "SDK for swap.coffee DEX aggregator",
   "license": "MIT",
   "homepage": "https://swap.coffee",
