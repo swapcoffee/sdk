@@ -75,7 +75,7 @@ export async function swapAssets() {
   }
 
   await connector.sendTransaction({
-    validUntil: Date.now() + 5 * 60 * 1000,
+    validUntil: Math.floor(Date.now() / 1000) + 5 * 60,
     messages: messages,
   });
 
