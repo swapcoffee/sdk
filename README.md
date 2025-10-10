@@ -38,8 +38,6 @@ const assetOut: ApiTokenAddress = {
   address: 'EQCl0S4xvoeGeFGijTzicSA8j6GiiugmJW5zxQbZTUntre-1', // CES
 };
 
-const input_amount = 5; // 5 TON
-
 const route = await routingApi.buildRoute({
   input_token: assetIn,
   output_token: assetOut,
@@ -64,7 +62,7 @@ for (const transaction of transactions.data.transactions) {
 }
 
 await connector.sendTransaction({
-  validUntil: Date.now() + 5 * 60 * 1000,
+  validUntil: Math.floor(Date.now() / 1000) + 5 * 60,
   messages: messages,
 });
 
