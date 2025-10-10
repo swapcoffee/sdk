@@ -49,8 +49,6 @@ export async function swapAssets() {
     address: 'EQCl0S4xvoeGeFGijTzicSA8j6GiiugmJW5zxQbZTUntre-1', // CES
   };
 
-  const input_amount = 5; // 5 TON
-
   const route = await routingApi.buildRoute({
     input_token: assetIn,
     output_token: assetOut,
