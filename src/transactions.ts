@@ -6,20 +6,21 @@ import { ApiSplitResult, RoutingApi } from './api';
  *
  * @param routeId - route id
  * @param api - instance of {@link RoutingApi}
- * @param period - period of time to wait for result (default 1000 ms)
+ * @param period - period of time to wait for result (default 10000 ms)
  */
-export async function waitForRouteResults(routeId: number, api: RoutingApi, period: number = 10_000): Promise<ApiSplitResult[]> {
+export async function waitForRouteResults(
+  routeId: number,
+  api: RoutingApi,
+  period: number = 10_000,
+): Promise<ApiSplitResult[]> {
   let result = await api.getRouteResult(routeId);
 
-  return new Promise(async (resolve, reject) => {
+  while (!allSplitsCompleted(result.data.splits)) {
+    await new Promise((resolve) => setTimeout(resolve, period));
+    result = await api.getRouteResult(routeId);
+  }
 
-    while (!allSplitsCompleted(result.data.splits)) {
-      await new Promise(resolve => setTimeout(resolve, period));
-      result = await api.getRouteResult(routeId);
-    }
-
-    resolve(result.data.splits);
-  });
+  return result.data.splits;
 }
 
 
